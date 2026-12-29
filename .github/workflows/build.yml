@@ -10,6 +10,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.7" }
       - run: unzip -o velocimetro.zip -d proyecto
+      - name: Firma
+        env:
+          KEY: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          test -n "$KEY" || { echo "Falta el secreto KEYSTORE_B64"; exit 1; }
+          echo "$KEY" | base64 -d > proyecto/app/firma.p12
       - run: gradle -p proyecto assembleDebug
       - uses: actions/upload-artifact@v4
         with:
